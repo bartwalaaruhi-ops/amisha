@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-blue">
+    <div class="dashboard-container">
+        <button id="toggleButton">☰</button>
+
+        <div id="sidebar" class="sidebar">
+            <!-- Organization Chart Controls -->
+            <div class="control-section">
+                <h3>🏢 Organization Chart</h3>
+                <div class="form-group">
+                    <label>Company Name:</label>
+                    <input type="text" id="companyName" value="COMPANY">
+                </div>
+                <div class="form-group">
+                    <label>Employee Count:</label>
+                    <input type="number" id="employeeCount" value="4546334">
+                </div>
+                <div class="form-group">
+                    <label>Add New Employee:</label>
+                    <input type="text" id="newEmployeeName" placeholder="Name">
+                    <input type="text" id="newEmployeeTitle" placeholder="Title">
+                    <select id="newEmployeeParent">
+                        <option value="">Select Parent</option>
+                    </select>
+                    <button class="btn" onclick="addEmployee()">Add Employee</button>
+                </div>
+                <div class="form-group">
+                    <label>Chart Layout:</label>
+                    <select id="orgLayout" onchange="updateOrgChart()">
+                        <option value="tree">Tree</option>
+                        <option value="cluster">Cluster</option>
+                    </select>
+                </div>
+                <button class="btn" onclick="updateOrgChart()">Update Org Chart</button>
+                <button class="btn btn-danger" onclick="clearOrgChart()">Clear Chart</button>
+            </div>
+
+            <!-- Bar Chart Controls -->
+            <div class="control-section">
+                <h3>📊 Age Demographics</h3>
+                <div class="form-group">
+                    <label>Add Age Group:</label>
+                    <input type="text" id="newAgeGroup" placeholder="e.g., 61-70">
+                    <input type="number" id="newAgeCount" placeholder="Count">
+                    <button class="btn" onclick="addAgeGroup()">Add</button>
+                </div>
+                <div class="form-group">
+                    <label>Chart Type:</label>
+                    <select id="barChartType" onchange="updateBarChart()">
+                        <option value="bar">Bar Chart</option>
+                        <option value="line">Line Chart</option>
+                        <option value="area">Area Chart</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Animation Speed:</label>
+                    <input type="range" id="animationSpeed" min="100" max="2000" value="500" onchange="updateBarChart()">
+                    <span id="speedValue">500ms</span>
+                </div>
+                <div class="form-group">
+                    <label>Chart Colors:</label>
+                    <select id="chartColorScheme" onchange="updateBarChart()">
+                        <option value="blue">Blue Gradient</option>
+                        <option value="green">Green Gradient</option>
+                        <option value="red">Red Gradient</option>
+                        <option value="purple">Purple Gradient</option>
+                    </select>
+                </div>
+                <button class="btn" onclick="updateBarChart()">Update Chart</button>
+                <button class="btn btn-danger" onclick="clearAgeData()">Clear Data</button>
+            </div>
+
+            <!-- Donut Chart Controls -->
+            <div class="control-section">
+                <h3>🍩 Attendance Status</h3>
+                <div class="form-group">
+                    <label>Add Status:</label>
+                    <input type="text" id="newStatusName" placeholder="Status name">
+                    <input type="number" id="newStatusValue" placeholder="Value">
+                    <input type="color" id="newStatusColor" value="#4361ee">
+                    <button class="btn" onclick="addAttendanceStatus()">Add</button>
+                </div>
+                <div class="form-group">
+                    <label>Chart Size:</label>
+                    <input type="range" id="donutSize" min="300" max="700" value="500" onchange="updateDonutChart()">
+                    <span id="sizeValue">500px</span>
+                </div>
+                <div class="form-group">
+                    <label>Inner Radius:</label>
+                    <input type="range" id="innerRadius" min="20" max="80" value="50" onchange="updateDonutChart()">
+                    <span id="radiusValue">50px</span>
+                </div>
+                <button class="btn" onclick="updateDonutChart()">Update Chart</button>
+                <button class="btn btn-danger" onclick="clearAttendanceData()">Clear Data</button>
+            </div>
+
+            <!-- Theme Controls -->
+            <div class="control-section">
+                <h3>🎨 Theme Settings</h3>
+                <div class="form-group">
+                    <label>Color Theme:</label>
+                    <select id="themeSelector" onchange="changeTheme()">
+                        <option value="blue">Blue</option>
+                        <option value="green">Green</option>
+                        <option value="red">Red</option>
+                        <option value="purple">Purple</option>
+                        <option value="orange">Orange</option>
+                        <option value="teal">Teal</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Enable Animations:</label>
+                    <input type="checkbox" id="enableAnimations" checked onchange="toggleAnimations()">
+                </div>
+                <div class="form-group">
+                    <label>Dark Mode:</label>
+                    <input type="checkbox" id="darkMode" onchange="toggleDarkMode()">
+                </div>
+                <div class="form-group">
+                    <label>Auto Refresh:</label>
+                    <input type="checkbox" id="autoRefresh" onchange="toggleAutoRefresh()">
+                    <span class="help-text">Updates charts every 30 seconds</span>
+                </div>
+            </div>
+
+            <!-- Data Management -->
+            <div class="control-section">
+                <h3>💾 Data Management</h3>
+                <div class="form-group">
+                    <label>Quick Actions:</label>
+                    <button class="btn btn-success" onclick="exportData()">Export Data</button>
+                    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+                    <button class="btn" onclick="document.getElementById('importFile').click()">Import Data</button>
+                </div>
+                <div class="form-group">
+                    <label>Sample Data:</label>
+                    <button class="btn" onclick="loadSampleData()">Load Sample</button>
+                    <button class="btn" onclick="generateRandomData()">Random Data</button>
+                </div>
+                <div class="form-group">
+                    <label>Reset Options:</label>
+                    <button class="btn btn-danger" onclick="resetAllData()">Reset All</button>
+                </div>
+                <div class="form-group">
+                    <label>Data Statistics:</label>
+                    <div class="stats-display" id="dataStats">
+                        <p>Org Nodes: <span id="orgNodeCount">0</span></p>
+                        <p>Age Groups: <span id="ageGroupCount">0</span></p>
+                        <p>Status Types: <span id="statusTypeCount">0</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Settings -->
+            <div class="control-section">
+                <h3>⚙️ Advanced Settings</h3>
+                <div class="form-group">
+                    <label>Performance:</label>
+                    <input type="checkbox" id="enableTooltips" checked onchange="toggleTooltips()">
+                    <span class="help-text">Enable hover tooltips</span>
+                </div>
+                <div class="form-group">
+                    <label>Debug Mode:</label>
+                    <input type="checkbox" id="debugMode" onchange="toggleDebugMode()">
+                    <span class="help-text">Show debug information</span>
+                </div>
+                <div class="form-group">
+                    <label>Export Format:</label>
+                    <select id="exportFormat">
+                        <option value="json">JSON</option>
+                        <option value="csv">CSV</option>
+                        <option value="svg">SVG Images</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Header -->
+            <div class="dashboard-header">
+                <h1>📈 Dynamic Analytics Dashboard</h1>
+                <div class="header-controls">
+                    <button class="btn" onclick="refreshAllCharts()">🔄 Refresh All</button>
+                    <button class="btn" onclick="toggleFullscreen()">🖥️ Fullscreen</button>
+                    <div class="status-indicator" id="statusIndicator">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Live</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Organization Chart -->
+            <div class="chart-container fade-in" id="orgChartContainer">
+                <div class="chart-header">
+                    <h2 class="chart-title">🏢 Organization Structure</h2>
+                    <div class="chart-controls">
+                        <button class="btn-sm" onclick="exportChart('treemap', 'svg')">📁 Export</button>
+                        <button class="btn-sm" onclick="resetZoom('treemap')">🎯 Reset Zoom</button>
+                        <button class="btn-sm" onclick="expandAll()">📖 Expand All</button>
+                        <button class="btn-sm" onclick="collapseAll()">📑 Collapse</button>
+                    </div>
+                </div>
+                <div class="chart-content">
+                    <div id="treemap"></div>
+                    <div class="chart-info" id="orgChartInfo">
+                        <p>Click nodes to edit • Drag to pan • Scroll to zoom</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Age Demographics Chart -->
+            <div class="chart-container fade-in" id="barChartContainer">
+                <div class="chart-header">
+                    <h2 class="chart-title">📊 Age Demographics</h2>
+                    <div class="chart-controls">
+                        <button class="btn-sm" onclick="exportChart('chart', 'svg')">📁 Export</button>
+                        <button class="btn-sm" onclick="sortAgeData()">🔤 Sort</button>
+                        <button class="btn-sm" onclick="animateSequence()">🎬 Animate</button>
+                    </div>
+                </div>
+                <div class="chart-content">
+                    <div id="chart"></div>
+                    <div class="chart-info" id="barChartInfo">
+                        <p>Total Employees: <span id="totalEmployees">0</span> • Average Age: <span id="averageAge">0</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendance Overview Chart -->
+            <div class="chart-container fade-in" id="donutChartContainer">
+                <div class="chart-header">
+                    <h2 class="chart-title">🍩 Attendance Overview</h2>
+                    <div class="chart-controls">
+                        <button class="btn-sm" onclick="exportChart('donutChart', 'svg')">📁 Export</button>
+                        <button class="btn-sm" onclick="togglePercentages()">% Toggle %</button>
+                        <button class="btn-sm" onclick="animateDonut()">🎯 Animate</button>
+                    </div>
+                </div>
+                <div class="chart-content">
+                    <div id="donutChart"></div>
+                    <div class="chart-info" id="donutChartInfo">
+                        <p>Total Records: <span id="totalAttendance">0</span> • Present Rate: <span id="presentRate">0%</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Data Feed (New Feature) -->
+            <div class="chart-container fade-in" id="liveDataContainer">
+                <div class="chart-header">
+                    <h2 class="chart-title">📡 Live Data Feed</h2>
+                    <div class="chart-controls">
+                        <button class="btn-sm" onclick="pauseLiveFeed()">⏸️ Pause</button>
+                        <button class="btn-sm" onclick="clearLiveFeed()">🗑️ Clear</button>
+                    </div>
+                </div>
+                <div class="chart-content">
+                    <div id="liveDataFeed">
+                        <div class="feed-item">Dashboard initialized...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification System -->
+    <div id="notificationContainer" class="notification-container"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner"></div>
+        <p>Loading Dashboard...</p>
+    </div>
+
+    <!-- Modal for Advanced Editing -->
+    <div id="editModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Item</h3>
+                <span class="modal-close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Name:</label>
+                    <input type="text" id="modalItemName">
+                </div>
+                <div class="form-group">
+                    <label>Value:</label>
+                    <input type="text" id="modalItemValue">
+                </div>
+                <div class="form-group">
+                    <label>Color:</label>
+                    <input type="color" id="modalItemColor">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="saveModalChanges()">Save</button>
+                <button class="btn btn-danger" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
